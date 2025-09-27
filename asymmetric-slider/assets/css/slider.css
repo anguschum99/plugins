@@ -1,0 +1,240 @@
+/* 1. Base Styles & Font */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+
+.asym-slider-container {
+    font-family: 'Inter', sans-serif;
+    padding: 2rem 1rem;
+    max-width: 1280px; /* Max content width */
+    margin: 0 auto;
+    box-sizing: border-box;
+}
+
+/* 2. Header & Typography Styles */
+.asym-header {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+}
+
+/* Medium screens (>= 768px) */
+@media (min-width: 768px) {
+    .asym-header {
+        flex-direction: row;
+        align-items: flex-end;
+    }
+}
+
+.asym-title-wrapper {
+    margin-bottom: 1rem;
+}
+
+@media (min-width: 768px) {
+    .asym-title-wrapper {
+        margin-bottom: 0;
+    }
+}
+
+.asym-title {
+    font-size: 2.25rem;
+    font-weight: 700;
+    color: #1f2937;
+    padding-bottom: 0.25rem;
+    position: relative;
+    display: inline-block;
+}
+
+.asym-title::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 33.3333%;
+    background-color: #f59e0b; /* Amber */
+    border-radius: 9999px;
+}
+
+.asym-info-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+}
+
+@media (min-width: 768px) {
+    .asym-info-controls {
+        flex-direction: row;
+        align-items: center;
+        gap: 2rem;
+    }
+}
+
+.asym-description {
+    color: #4b5563;
+    max-width: 24rem;
+    font-size: 0.875rem;
+}
+
+.asym-nav-container {
+    display: flex;
+    gap: 0.5rem;
+    flex-shrink: 0;
+    margin-top: 0.5rem;
+}
+
+@media (min-width: 768px) {
+    .asym-nav-container {
+        margin-top: 0;
+    }
+}
+
+
+/* 3. Main Slider Area */
+.slide-container {
+    position: relative;
+    height: 400px; 
+    margin-top: 1.5rem;
+}
+
+.slide-item {
+    position: absolute;
+    transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    border-radius: 1.5rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    background-color: #d1d5db;
+    cursor: pointer;
+    /* Hide by default until JS places them */
+    opacity: 0; 
+    visibility: hidden;
+}
+
+/* --- Slide 01 (Main, Large) - Active State */
+.slide-item.active-01 {
+    opacity: 1;
+    visibility: visible;
+    width: 55%;
+    height: 100%;
+    z-index: 30;
+    left: 0;
+    top: 0;
+}
+
+/* --- Slide 02 (Medium, Overlapping) - Preview State 1 */
+.slide-item.active-02 {
+    opacity: 1;
+    visibility: visible;
+    width: 45%;
+    height: 80%;
+    z-index: 20;
+    right: 15%;
+    top: 10%;
+}
+
+/* --- Slide 03 (Small, Peeking) - Preview State 2 */
+.slide-item.active-03 {
+    opacity: 0.8;
+    visibility: visible;
+    width: 30%;
+    height: 60%;
+    z-index: 10;
+    right: 0;
+    top: 20%;
+}
+
+/* Image and Overlay Styling */
+.slide-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: all 0.5s ease-in-out; 
+    display: block; /* Important for layout consistency */
+}
+
+.slide-number {
+    position: absolute;
+    top: 1.5rem;
+    left: 1.5rem;
+    font-size: 3rem;
+    font-weight: 700;
+    color: white;
+    opacity: 0.9;
+    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+/* Responsiveness adjustments for smaller screens */
+@media (max-width: 768px) {
+    .slide-container {
+        height: 300px;
+    }
+    .slide-item.active-01 { 
+        width: 100%; 
+    }
+    /* Hide smaller preview slides on mobile */
+    .slide-item.active-02, 
+    .slide-item.active-03 { 
+        visibility: hidden !important; 
+        opacity: 0 !important;
+    } 
+}
+
+/* 4. Navigation Buttons */
+.asym-nav-btn {
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    border-radius: 9999px;
+    border: 1px solid #d1d5db;
+    color: #4b5563;
+    background-color: white;
+    transition: all 0.15s ease-in-out;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    appearance: none;
+    outline: none; 
+}
+.asym-nav-btn:hover {
+    background-color: #f3f4f6;
+}
+.asym-nav-btn:focus {
+    box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f59e0b; 
+}
+.nav-icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* 5. Thumbnails */
+.asym-thumbnail-row {
+    margin-top: 3rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    justify-content: flex-start;
+}
+
+.thumbnail-item {
+    width: 112px; 
+    height: 80px;
+    object-fit: cover;
+    border-radius: 0.75rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 3px solid transparent;
+}
+
+.thumbnail-item:hover {
+    opacity: 0.8; 
+}
+
+.thumbnail-active {
+    border-color: #f97316; /* Orange */
+    box-shadow: 0 0 0 2px white, 0 5px 10px rgba(0, 0, 0, 0.2);
+    transform: scale(1.05);
+}

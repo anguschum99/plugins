@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Asymmetric Gallery Slider</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom font for a clean, modern look */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Custom styles to handle the overlap and transitions */
+        .slide-container {
+            /* Ensures proper stacking for overlapping effect */
+            position: relative;
+            height: 400px; /* Fixed height for the main slider area */
+            margin-top: 1.5rem; /* pt-6 */
+        }
+
+        .slide-item {
+            position: absolute;
+            transition: all 0.5s ease-out; /* Smooth transitions for movement/scaling */
+            border-radius: 1.5rem; /* 24px rounded-3xl */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            background-color: #e5e7eb; /* Placeholder background */
+            cursor: pointer;
+        }
+
+        /* --- Slide 01 (Main, Large) --- */
+        .slide-01 {
+            width: 55%;
+            height: 100%;
+            z-index: 30; /* Higher stack order */
+            left: 0;
+            top: 0;
+        }
+        
+        /* --- Slide 02 (Medium, Overlapping) --- */
+        .slide-02 {
+            width: 45%;
+            height: 80%;
+            z-index: 20;
+            right: 15%; /* Positioned to the right and overlapping 01 */
+            top: 10%; /* Vertically centered */
+        }
+        
+        /* --- Slide 03 (Small, Peeking) --- */
+        .slide-03 {
+            width: 30%;
+            height: 60%;
+            z-index: 10;
+            right: 0;
+            top: 20%; /* Vertically centered */
+            opacity: 0.8; /* Slight fade for depth */
+        }
+
+        /* Responsiveness adjustments for smaller screens */
+        @media (max-width: 768px) {
+            .slide-container {
+                height: 300px; /* Adjust height for mobile */
+            }
+            .slide-01 { width: 100%; }
+            .slide-02, .slide-03 { display: none; } /* Hide secondary slides on mobile for better focus */
+        }
+
+        /* Image number overlay styling */
+        .slide-number {
+            font-size: 3rem;
+            font-weight: 700;
+            color: white;
+            opacity: 0.9;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            pointer-events: none; /* Prevents text from blocking image clicks */
+        }
+
+        .thumbnail-active {
+            border: 3px solid #f97316; /* Tailwind orange-500 */
+            box-shadow: 0 0 0 2px white, 0 5px 10px rgba(0, 0, 0, 0.2);
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen p-8 md:p-12">
+
+    <div class="max-w-7xl mx-auto">
+        
+        <!-- Header Section -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6">
+            
+            <!-- Gallery Title -->
+            <div class="mb-4 md:mb-0">
+                <h1 class="text-4xl font-bold text-gray-800 pb-1 relative inline-block">
+                    Gallery
+                    <span class="absolute left-0 bottom-0 h-1 w-1/3 bg-amber-500 rounded-full"></span>
+                </h1>
+            </div>
+
+            <!-- Description & Navigation Controls -->
+            <div class="flex flex-col md:flex-row items-start md:items-center space-y-4 md:space-y-0 md:space-x-8">
+                <p class="text-gray-600 max-w-sm text-sm">
+                    Enjoy seamless shopping with valet parking, free Wi-Fi, concierge assistance, kids' play areas, and top-notch security for a hassle-free experience!
+                </p>
+                
+                <!-- Navigation Buttons -->
+                <div class="flex space-x-2 flex-shrink-0 mt-2 md:mt-0">
+                    <button id="prevBtn" class="p-2 border border-gray-300 rounded-full text-gray-600 hover:bg-gray-100 transition duration-150 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <!-- Left Arrow Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                    </button>
+                    <button id="nextBtn" class="p-2 border border-gray-300 rounded-full text-gray-600 hover:bg-gray-100 transition duration-150 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <!-- Right Arrow Icon -->
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Slider Content Area -->
+        <div class="slide-container">
+            
+            <!-- Slide 01: Main Active Slide -->
+            <div id="slide-01" class="slide-item slide-01">
+                <img id="img-01" src="" alt="Gallery Image 1" class="w-full h-full object-cover transition duration-500 ease-in-out">
+                <span id="num-01" class="slide-number absolute top-6 left-6 transition duration-300"></span>
+            </div>
+
+            <!-- Slide 02: Next Slide Preview -->
+            <div id="slide-02" class="slide-item slide-02 hidden md:block">
+                <img id="img-02" src="" alt="Gallery Image 2" class="w-full h-full object-cover transition duration-500 ease-in-out">
+                <span id="num-02" class="slide-number absolute top-6 left-6 transition duration-300"></span>
+            </div>
+
+            <!-- Slide 03: Next Next Slide Preview (Peeking) -->
+            <div id="slide-03" class="slide-item slide-03 hidden md:block">
+                <img id="img-03" src="" alt="Gallery Image 3" class="w-full h-full object-cover transition duration-500 ease-in-out">
+                <span id="num-03" class="slide-number absolute top-6 left-6 transition duration-300"></span>
+            </div>
+
+        </div>
+
+        <!-- Thumbnail Navigation -->
+        <div id="thumbnail-row" class="mt-12 flex flex-wrap gap-4 justify-start">
+            <!-- Thumbnails will be injected here by JavaScript -->
+        </div>
+
+    </div>
+
+    <script>
+        // --- SLIDER LOGIC ---
+
+        const slideData = [
+            { id: 1, mainUrl: 'https://placehold.co/1200x600/6A5ACD/F0F8FF?text=01_Lobby_View', num: '01' },
+            { id: 2, mainUrl: 'https://placehold.co/1200x600/CD5C5C/F0F8FF?text=02_Escalators', num: '02' },
+            { id: 3, mainUrl: 'https://placehold.co/1200x600/3CB371/F0F8FF?text=03_Storefronts', num: '03' },
+            { id: 4, mainUrl: 'https://placehold.co/1200x600/FFD700/8B4513?text=04_Food_Court', num: '04' },
+            { id: 5, mainUrl: 'https://placehold.co/1200x600/4682B4/FFFFFF?text=05_Atrium_Roof', num: '05' },
+            { id: 6, mainUrl: 'https://placehold.co/1200x600/800080/FFFFFF?text=06_Kids_Zone', num: '06' },
+        ];
+
+        let currentIndex = 0; // Current main slide index (0-based)
+
+        // DOM elements for the main slides
+        const slideElements = [
+            { img: document.getElementById('img-01'), num: document.getElementById('num-01'), container: document.getElementById('slide-01') },
+            { img: document.getElementById('img-02'), num: document.getElementById('num-02'), container: document.getElementById('slide-02') },
+            { img: document.getElementById('img-03'), num: document.getElementById('num-03'), container: document.getElementById('slide-03') },
+        ];
+
+        const thumbnailRow = document.getElementById('thumbnail-row');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+
+        /**
+         * Safely gets the slide data for a relative index.
+         * Handles wrap-around logic for infinite looping.
+         * @param {number} baseIndex - The current center slide index.
+         * @param {number} offset - The offset from the baseIndex (e.g., 0 for current, 1 for next).
+         * @returns {object} The slide data object.
+         */
+        const getSlideData = (baseIndex, offset) => {
+            const total = slideData.length;
+            let index = baseIndex + offset;
+
+            // Handle wrapping
+            if (index >= total) {
+                index %= total;
+            } else if (index < 0) {
+                index = total - (Math.abs(index) % total);
+            }
+            return slideData[index];
+        };
+
+        /**
+         * Updates the content of the main asymmetric slider based on the new index.
+         * @param {number} newIndex - The new index of the main slide (Slide 01).
+         */
+        const updateSlider = (newIndex) => {
+            currentIndex = newIndex;
+
+            // Update Slide 01 (current), Slide 02 (next), and Slide 03 (next-next)
+            for (let i = 0; i < slideElements.length; i++) {
+                const data = getSlideData(currentIndex, i);
+                const element = slideElements[i];
+
+                element.img.src = data.mainUrl;
+                element.num.textContent = data.num;
+                // Add an event listener to the main slides to jump to that index
+                element.container.onclick = () => {
+                    // Clicking on slide 02 or 03 advances the slider to that slide
+                    if (i > 0) {
+                         updateSlider(getSlideData(currentIndex, i).id - 1); // Get slide index (id-1)
+                    }
+                };
+            }
+
+            updateThumbnails();
+        };
+
+        /**
+         * Renders and updates the thumbnail row and highlights the active one.
+         */
+        const updateThumbnails = () => {
+            const thumbnails = thumbnailRow.querySelectorAll('.thumbnail-item');
+            thumbnails.forEach(thumb => thumb.classList.remove('thumbnail-active'));
+
+            // Highlight the thumbnail corresponding to the current main slide
+            const activeThumbnail = document.getElementById(`thumb-${currentIndex + 1}`);
+            if (activeThumbnail) {
+                activeThumbnail.classList.add('thumbnail-active');
+            }
+        };
+
+        /**
+         * Initializes the thumbnail row HTML structure.
+         */
+        const initializeThumbnails = () => {
+            slideData.forEach((slide, index) => {
+                const thumbImg = document.createElement('img');
+                thumbImg.src = slide.mainUrl;
+                thumbImg.alt = `Thumbnail ${slide.num}`;
+                thumbImg.id = `thumb-${slide.id}`;
+                thumbImg.className = 'thumbnail-item w-28 h-20 object-cover rounded-xl transition duration-300 cursor-pointer hover:opacity-80';
+
+                // Click handler to jump to the selected slide
+                thumbImg.onclick = () => {
+                    updateSlider(index);
+                };
+
+                thumbnailRow.appendChild(thumbImg);
+            });
+        };
+
+        // --- Event Handlers ---
+
+        prevBtn.addEventListener('click', () => {
+            const newIndex = getSlideData(currentIndex, -1).id - 1;
+            updateSlider(newIndex);
+        });
+
+        nextBtn.addEventListener('click', () => {
+            const newIndex = getSlideData(currentIndex, 1).id - 1;
+            updateSlider(newIndex);
+        });
+
+        // Initialize the slider when the script loads
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeThumbnails();
+            updateSlider(0); // Start at the first slide
+        });
+
+    </script>
+</body>
+</html>
